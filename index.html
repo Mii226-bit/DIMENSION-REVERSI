@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="css/card.css" />
     <link rel="stylesheet" href="css/neon.css" />
     <link rel="stylesheet" href="css/animations.css" />
+    <link rel="stylesheet" href="css/gameModal.css" />
   </head>
   <body>
     <div id="game-container">
@@ -115,7 +116,7 @@
 
       <div class="game-buttons">
         <!-- リセットボタン -->
-        <button id="resetButton">もう一度遊ぶ</button>
+        <button id="gameMenuButton" type="button">ゲーム詳細</button>
         <!-- ターン終了ボタン -->
         <button id="endTurnButton">ターン終了</button>
       </div>
@@ -173,11 +174,153 @@
       </div>
     </div>
 
+    <!-- ゲーム詳細モーダル -->
+    <div
+      id="game-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="ゲームメニュー"
+      hidden
+    >
+      <div class="game-menu-panel">
+        <div class="game-menu-head">
+          <div>
+            <small>GAME SYSTEM</small>
+            <h2>ゲームメニュー</h2>
+          </div>
+          <button
+            id="game-modal-close"
+            class="game-menu-close"
+            type="button"
+            aria-label="閉じる"
+          >
+            ×
+          </button>
+        </div>
+        <div
+          class="game-menu-tabs"
+          role="tablist"
+          aria-label="ゲームメニューのタブ"
+        >
+          <button
+            class="game-menu-tab active"
+            type="button"
+            data-game-tab="info"
+            role="tab"
+            aria-selected="true"
+          >
+            対戦情報
+          </button>
+          <button
+            class="game-menu-tab"
+            type="button"
+            data-game-tab="logs"
+            role="tab"
+            aria-selected="false"
+          >
+            ゲームログ
+          </button>
+          <button
+            class="game-menu-tab"
+            type="button"
+            data-game-tab="settings"
+            role="tab"
+            aria-selected="false"
+          >
+            設定
+          </button>
+        </div>
+        <section
+          class="game-menu-section"
+          data-game-panel="info"
+          role="tabpanel"
+        >
+          <div class="game-menu-row">
+            <span>現在の手番</span><strong id="game-info-turn"></strong>
+          </div>
+          <div class="game-menu-stats">
+            <div class="game-menu-stat">
+              <h3>⚫ 黒プレイヤー</h3>
+              <strong id="game-info-black-pieces"></strong
+              ><small>手札 <span id="game-info-black-hand"></span></small>
+            </div>
+            <div class="game-menu-stat">
+              <h3>⚪ 白プレイヤー</h3>
+              <strong id="game-info-white-pieces"></strong
+              ><small>手札 <span id="game-info-white-hand"></span></small>
+            </div>
+          </div>
+          <hr class="game-menu-divider" />
+          <div class="game-menu-row">
+            <span>盤面の大きさ</span><strong id="game-info-size"></strong>
+          </div>
+          <div class="game-menu-row">
+            <span>合計マス数</span><strong id="game-info-total"></strong>
+          </div>
+        </section>
+        <section
+          class="game-menu-section"
+          data-game-panel="logs"
+          role="tabpanel"
+          hidden
+        >
+          <select
+            class="game-menu-filter"
+            id="game-log-filter"
+            aria-label="ログの種類"
+          >
+            <option value="all">すべてのログ</option>
+            <option value="turn">ターン</option>
+            <option value="piece">駒の配置</option>
+            <option value="card">カードの使用</option>
+            <option value="system">勝敗</option>
+          </select>
+          <ol class="game-log-list" id="game-log-list"></ol>
+        </section>
+        <section
+          class="game-menu-section"
+          data-game-panel="settings"
+          role="tabpanel"
+          hidden
+        >
+          <p>ゲームを最初からやり直すことができます。</p>
+          <button
+            class="game-menu-action game-menu-danger"
+            type="button"
+            id="game-reset-button"
+          >
+            ゲームをリセット
+          </button>
+          <div id="game-reset-confirm" hidden>
+            <p class="game-menu-warning">
+              現在の対戦データとログを消去して、最初から始めますか？
+            </p>
+            <div class="game-menu-buttons">
+              <button type="button" id="game-reset-cancel">キャンセル</button>
+              <button
+                type="button"
+                class="game-menu-danger"
+                id="game-reset-confirm-button"
+              >
+                リセットする
+              </button>
+            </div>
+          </div>
+          <h5>※今後ここに音量とかエフェクトONOFFの設定とか追加予定</h5>
+        </section>
+        <div class="game-menu-buttons">
+          <button id="game-modal-return" type="button">ゲームに戻る</button>
+        </div>
+      </div>
+    </div>
+
     <script src="js/cardData.js"></script>
     <script src="js/cardEffects.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/cardUI.js"></script>
+    <script src="js/gameLogs.js"></script>
     <script src="js/script.js"></script>
     <script src="js/cardModal.js"></script>
+    <script src="js/gameModal.js"></script>
   </body>
 </html>

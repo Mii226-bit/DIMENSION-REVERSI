@@ -55,7 +55,6 @@ const gameMessageText = document.getElementById("game-message");
 // 盤面の要素を取得
 const board = document.getElementById("board");
 const cardHand = document.getElementById("card-hand");
-const resetButton = document.getElementById("resetButton");
 const endTurnButton = document.getElementById("endTurnButton");
 
 //ターン切り替え
@@ -67,11 +66,6 @@ const turnSideText = document.getElementById("turn-side");
 
 //==== 盤面生成 ====
 createBoardCells();
-
-//リセットボタンのクリックイベント
-resetButton.addEventListener("click", () => {
-  resetGame();
-});
 
 //ターンエンドボタン
 endTurnButton.addEventListener("click", () => {
@@ -90,6 +84,7 @@ document.addEventListener("keydown", (event) => {
   //  ターン演出、カード詳細モーダル表示中は終了しない
   if (!turnOverlay.hidden) return;
   if (!document.getElementById("card-modal").hidden) return;
+  if (!document.getElementById("game-modal").hidden) return;
 
   if (event.target.closest("button")) return;
 
@@ -149,6 +144,11 @@ function cellClick(row, col) {
 
   //駒を置いたことを記録
   hasPlacedPiece = true;
+  addGameLog(
+    "piece",
+    "駒を配置",
+    `${String.fromCharCode(65 + col)}${row + 1}に配置`,
+  );
 
   if (hasUsedCard) {
     //カード使用済みならターン終了
@@ -162,6 +162,8 @@ function cellClick(row, col) {
 //ターンエンド処理
 function requestEndTurn() {
   if (gameOver || !turnOverlay.hidden) return;
+  if (!document.getElementById("card-modal").hidden) return;
+  if (!document.getElementById("game-modal").hidden) return;
 
   const canPlace = !hasPlacedPiece && hasValidMove();
   const canUseCard = !hasUsedCard && playerHands[currentPlayer].length > 0;
@@ -232,6 +234,7 @@ function switchPlayer() {
 function showTurnOverlay() {
   // 現在のプレイヤーのターン数を増やす
   playerTurnCounts[currentPlayer]++;
+  addGameLog("turn", "ターン開始");
 
   const isBlack = currentPlayer === BLACK;
   //padStart:二ケタで表示
@@ -315,18 +318,12 @@ function endGame(reason = "normal") {
 
   gameMessageText.classList.add("result-message");
 
-  // turnInfoText.textContent = "ゲーム終了！";
-
   //駒が0枚でターン終了された
   if (reason === "noPieces") {
     const winner = currentPlayer === BLACK ? "白" : "黒";
 
     gameMessageText.textContent = `${winner} WIN!\n相手の駒が0枚になりました！`;
-
-    return;
-  }
-
-  if (result.blackCount === result.whiteCount) {
+  } else if (result.blackCount === result.whiteCount) {
     gameMessageText.textContent = "引き分け！";
     console.log("引き分け");
   } else if (result.blackCount > result.whiteCount) {
@@ -339,6 +336,8 @@ function endGame(reason = "normal") {
   console.log(
     "\n黒：" + result.blackCount + "枚\n白：" + result.whiteCount + "枚",
   );
+
+  addGameLog("system", "ゲーム終了", gameMessageText.textContent);
 }
 
 //==== ルール判定・計算系 ====
@@ -568,10 +567,13 @@ function updateGameInfo() {
   updatePlayerInfo();
 }
 
+//====ゲームログ関連====
+
 //ゲームリセット
 function resetGame() {
   document.getElementById("card-modal").hidden = true;
   hideTurnOverlay();
+  clearGameLogs();
 
   gameMessageText.textContent = "";
   gameMessageText.classList.remove("result-message");

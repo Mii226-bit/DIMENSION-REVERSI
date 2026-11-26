@@ -68,6 +68,8 @@ function executeCardEffect(card, index, targets = []) {
   updatePlayerInfo();
   gameMessageText.textContent = message;
   console.log(message);
+
+  addGameLog("card", `${card.name}を使用`, message);
 }
 
 function use001DimensionInvasion(row, col) {
