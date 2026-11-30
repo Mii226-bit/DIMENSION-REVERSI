@@ -19,8 +19,8 @@ function initializeHand(count = INITIAL_HAND_SIZE) {
 
 //ターン開始時ドロー、カード描画までしてくれてる
 function startTurn() {
-  hasUsedCard = false;
   hasPlacedPiece = false;
+  hasUsedCard = false;
   selectedCard = null;
 
   drawCard();

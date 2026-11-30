@@ -42,9 +42,9 @@ function updateGameModalInfo() {
   document.getElementById("game-info-white-hand").textContent =
     `${playerHands[WHITE].length}/${MAX_HAND_SIZE}`;
   document.getElementById("game-info-size").textContent =
-    `${BOARD_SIZE} × ${BOARD_SIZE} マス`;
+    `${boardSize} × ${boardSize} マス`;
   document.getElementById("game-info-total").textContent =
-    `${BOARD_SIZE * BOARD_SIZE} マス`;
+    `${boardSize * boardSize} マス`;
 }
 
 function renderGameLogs() {

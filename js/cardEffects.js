@@ -44,14 +44,14 @@ function executeCardEffect(card, index, targets = []) {
       break;
     case CARDS.CARD_042_BOARD_EXPANSION.id:
       if (use042BoardExpansion()) {
-        message += `\n盤面が${BOARD_SIZE}×${BOARD_SIZE}になりました！`;
+        message += `\n盤面が${boardSize}×${boardSize}になりました！`;
       } else {
         message += "これ以上盤面を大きくできません！";
       }
       break;
     case CARDS.CARD_043_BOARD_REDUCTION.id:
       if (use043BoardReduction()) {
-        message += `\n盤面が${BOARD_SIZE}×${BOARD_SIZE}になりました！`;
+        message += `\n盤面が${boardSize}×${boardSize}になりました！`;
       } else {
         message += "これ以上盤面を小さくできません！";
       }
@@ -86,8 +86,8 @@ function use003DoubleErasure(targets) {
 function use004RandomReinforcement() {
   const emptyCells = [];
 
-  for (let row = 0; row < BOARD_SIZE; row++) {
-    for (let col = 0; col < BOARD_SIZE; col++) {
+  for (let row = 0; row < boardSize; row++) {
+    for (let col = 0; col < boardSize; col++) {
       if (boardData[row][col] === EMPTY) {
         emptyCells.push({ row, col });
       }
@@ -115,9 +115,9 @@ function use008PieceRelocation(from, to) {
 function use012RandomCornerDrop() {
   const corners = [
     { row: 0, col: 0 },
-    { row: 0, col: BOARD_SIZE - 1 },
-    { row: BOARD_SIZE - 1, col: 0 },
-    { row: BOARD_SIZE - 1, col: BOARD_SIZE - 1 },
+    { row: 0, col: boardSize - 1 },
+    { row: boardSize - 1, col: 0 },
+    { row: boardSize - 1, col: boardSize - 1 },
   ];
 
   //空いてる角だけを取得
@@ -153,8 +153,8 @@ function use019RandomHandDiscard() {
   return `相手の「${discardedCard.name}」を破壊した！`;
 }
 function use021AllColorsSwap() {
-  for (let row = 0; row < BOARD_SIZE; row++) {
-    for (let col = 0; col < BOARD_SIZE; col++) {
+  for (let row = 0; row < boardSize; row++) {
+    for (let col = 0; col < boardSize; col++) {
       if (boardData[row][col] === BLACK) {
         boardData[row][col] = WHITE;
       } else if (boardData[row][col] === WHITE) {
@@ -171,22 +171,22 @@ function use022RotateBoard180() {
   const angle = angles[randomIndex];
 
   //回転後の座標を作成
-  const rotateBoard = Array.from({ length: BOARD_SIZE }, () =>
-    Array(BOARD_SIZE).fill(EMPTY),
+  const rotateBoard = Array.from({ length: boardSize }, () =>
+    Array(boardSize).fill(EMPTY),
   );
 
-  for (let row = 0; row < BOARD_SIZE; row++) {
-    for (let col = 0; col < BOARD_SIZE; col++) {
+  for (let row = 0; row < boardSize; row++) {
+    for (let col = 0; col < boardSize; col++) {
       let newRow;
       let newCol;
       if (angle === 90) {
         newRow = col;
-        newCol = BOARD_SIZE - 1 - row;
+        newCol = boardSize - 1 - row;
       } else if (angle === 180) {
-        newRow = BOARD_SIZE - 1 - row;
-        newCol = BOARD_SIZE - 1 - col;
+        newRow = boardSize - 1 - row;
+        newCol = boardSize - 1 - col;
       } else if (angle === 270) {
-        newRow = BOARD_SIZE - 1 - col;
+        newRow = boardSize - 1 - col;
         newCol = row;
       }
 
@@ -195,8 +195,8 @@ function use022RotateBoard180() {
   }
   console.log(angle + "度回転しました！");
 
-  for (let row = 0; row < BOARD_SIZE; row++) {
-    for (let col = 0; col < BOARD_SIZE; col++) {
+  for (let row = 0; row < boardSize; row++) {
+    for (let col = 0; col < boardSize; col++) {
       boardData[row][col] = rotateBoard[row][col];
     }
   }
@@ -244,8 +244,8 @@ function use038DoctorPot() {
   return `${cardNames.join("と")}を引きました！`;
 }
 function use042BoardExpansion() {
-  return resizeBoard(BOARD_SIZE + 2);
+  return resizeBoard(boardSize + 2);
 }
 function use043BoardReduction() {
-  return resizeBoard(BOARD_SIZE - 2);
+  return resizeBoard(boardSize - 2);
 }
