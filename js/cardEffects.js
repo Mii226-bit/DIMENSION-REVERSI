@@ -61,9 +61,9 @@ function executeCardEffect(card, index, targets = []) {
       break;
   }
 
-  isSelectingTarget = false;
+  isSelectingBoardTarget = false;
   isSelectingHandTarget = false;
-  selectedTargets = [];
+  selectedBoardTargets = [];
   updateTargetHighlights();
   updatePlayerInfo();
   gameMessageText.textContent = message;

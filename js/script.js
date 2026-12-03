@@ -42,10 +42,10 @@ let playerHands = {
   [WHITE]: [],
 };
 
-let selectedCard = null; //選択中カードのインデックス
-let selectedTargets = [];
-let isSelectingTarget = false; //選択対象の駒があるかどうか
-let isSelectingHandTarget = false;
+let selectedCardIndex = null; //選択中カードのインデックス
+let selectedBoardTargets = [];
+let isSelectingBoardTarget = false; //選択対象の駒があるかどうか
+let isSelectingHandTarget = false; //カードを選択対象にとってる状態
 
 //演出関連
 let turnOverlayTimer = null; //アニメーションのタイマー
@@ -79,9 +79,9 @@ function resetGame() {
     [WHITE]: 0,
   };
 
-  selectedCard = null;
-  selectedTargets = [];
-  isSelectingTarget = false;
+  selectedCardIndex = null;
+  selectedBoardTargets = [];
+  isSelectingBoardTarget = false;
   isSelectingHandTarget = false;
 
   document.getElementById("card-modal").hidden = true;
@@ -118,7 +118,7 @@ function cellClick(row, col) {
   if (gameOver) return;
 
   //カード効果で選択中
-  if (isSelectingTarget) {
+  if (isSelectingBoardTarget) {
     selectTarget(row, col);
     return;
   }
@@ -169,7 +169,15 @@ function startTurn() {
   playerTurnCounts[currentPlayer]++;
   addGameLog("turn", "ターン開始");
 
-  drawCard();
+  const drawnCards = drawCard();
+  const playerName = currentPlayer === BLACK ? "黒" : "白";
+
+  if (drawnCards.length > 0) {
+    gameMessageText.textContent = `${playerName}のターン！\n${drawnCards[0].name}を引きました!`;
+  } else {
+    //将来的に何が燃えたのかわかるようにしたいね
+    gameMessageText.textContent = `${playerName}のターン！手札がいっぱいです！`;
+  }
 }
 
 // ターンエンド処理
@@ -558,7 +566,11 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("#board")) return;
   if (event.target.closest(".hand-scroll")) return;
 
-  if (selectedCard !== null || isSelectingTarget || isSelectingHandTarget) {
+  if (
+    selectedCardIndex !== null ||
+    isSelectingBoardTarget ||
+    isSelectingHandTarget
+  ) {
     cancelCardSelection();
     gameMessageText.textContent = "";
   }

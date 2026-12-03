@@ -1,6 +1,13 @@
+const CARD_TYPE_ICONS = {
+  attack: "assets/icons/flame.svg",
+  defense: "assets/icons/shield-check.svg",
+  disruption: "assets/icons/scan-line.svg",
+  special: "assets/icons/sparkles.svg",
+};
+
 //背景色暗くしたりするやつ
 function updateTargetHighlights() {
-  board.classList.toggle("target-selecting", isSelectingTarget);
+  board.classList.toggle("target-selecting", isSelectingBoardTarget);
 
   //前回のハイライトを削除
   const cells = board.querySelectorAll(".cell");
@@ -9,11 +16,11 @@ function updateTargetHighlights() {
     cell.classList.remove("selectable-target");
   });
 
-  if (!isSelectingTarget || selectedCard === null) {
+  if (!isSelectingBoardTarget || selectedCardIndex === null) {
     return;
   }
 
-  const card = playerHands[currentPlayer][selectedCard];
+  const card = playerHands[currentPlayer][selectedCardIndex];
 
   if (!card) return;
 
@@ -32,15 +39,15 @@ function updateTargetHighlights() {
         break;
 
       case "opponent_pieces_2":
-        const alreadySelected = selectedTargets.some((target) => {
+        const alreadySelected = selectedBoardTargets.some((target) => {
           return target.row === row && target.col === col;
         });
 
         isSelectable = piece === opponentPlayer && !alreadySelected;
         break;
 
-      case "piece_then_destination":
-        if (selectedTargets.length === 0) {
+      case "piece_move":
+        if (selectedBoardTargets.length === 0) {
           isSelectable = piece !== EMPTY;
         } else {
           isSelectable = piece === EMPTY;
@@ -160,4 +167,52 @@ function initializeHandScroll() {
   window.addEventListener("resize", updateHandArrows);
 
   updateHandArrows();
+}
+
+//カード描画
+function renderCards() {
+  cardHand.innerHTML = "";
+
+  playerHands[currentPlayer].forEach((cardData, index) => {
+    const card = document.createElement("div");
+    card.classList.add("card", cardData.type);
+
+    //カードのイラスト部分
+    const cardArt = document.createElement("span");
+    cardArt.classList.add("card-art");
+
+    //属性別アイコン
+    const cardIcon = document.createElement("img");
+    cardIcon.classList.add("card-icon");
+    cardIcon.src = CARD_TYPE_ICONS[cardData.type];
+    cardIcon.alt = "";
+
+    //カード名
+    const cardLabel = document.createElement("span");
+    cardLabel.classList.add("card-label");
+    cardLabel.textContent = cardData.name;
+
+    //カードの中に各要素を追加
+    cardArt.appendChild(cardIcon);
+    card.append(cardArt, cardLabel);
+
+    card.addEventListener("click", () => {
+      selectCard(index);
+    });
+
+    cardHand.appendChild(card);
+  });
+
+  updateCardSelection();
+  updatePlayerInfo();
+  updateHandArrows();
+}
+
+//カード選択状態を反映
+function updateCardSelection() {
+  const cards = cardHand.querySelectorAll(".card");
+
+  cards.forEach((card, index) => {
+    card.classList.toggle("selected", selectedCardIndex === index);
+  });
 }

@@ -115,7 +115,7 @@ const CARDS = {
     type: "defense",
     icon: "⇄",
     description: "盤面の駒を1枚選び、好きな場所に移動させる。",
-    targetType: "piece_then_destination",
+    targetType: "piece_move",
 
     messages: {
       select: "移動する駒と移動先を選んでください。",

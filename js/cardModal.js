@@ -25,7 +25,7 @@ function openCardModal(index) {
 
   if (!card) return;
 
-  selectedCard = index;
+  selectedCardIndex = index;
   updateCardSelection();
 
   // 属性に応じたデザイン
@@ -53,14 +53,14 @@ function closeCardModal(cancelSelection = true) {
   cardModal.hidden = true;
 
   if (cancelSelection) {
-    selectedCard = null;
+    selectedCardIndex = null;
     updateCardSelection();
   }
 }
 
 // カード使用を確定
 function confirmCardUse() {
-  const index = selectedCard;
+  const index = selectedCardIndex;
 
   if (index === null || hasUsedCard) return;
 
