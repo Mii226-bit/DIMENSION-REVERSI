@@ -23,9 +23,7 @@ const DIRECTIONS = [
 
 //ゲーム状態
 let boardSize = 8;
-let boardData = Array.from({ length: boardSize }, () =>
-  Array(boardSize).fill(EMPTY),
-);
+let boardData = [];
 let gameOver = false;
 
 //ターン状態
@@ -69,6 +67,23 @@ const turnSideText = document.getElementById("turn-side");
 //==== メインの処理 ====
 
 function resetGame() {
+  //ゲーム状態
+  boardSize = 8;
+  initializeBoard();
+  gameOver = false;
+
+  //ターン状態
+  currentPlayer = BLACK;
+  playerTurnCounts = {
+    [BLACK]: 0,
+    [WHITE]: 0,
+  };
+
+  selectedCard = null;
+  selectedTargets = [];
+  isSelectingTarget = false;
+  isSelectingHandTarget = false;
+
   document.getElementById("card-modal").hidden = true;
   hideTurnOverlay();
   clearGameLogs();
@@ -76,32 +91,26 @@ function resetGame() {
   gameMessageText.textContent = "";
   gameMessageText.classList.remove("result-message");
 
-  boardSize = 8;
+  createBoardCells();
+  initializeHand();
+  startTurn();
 
+  renderBoard();
+  showTurnOverlay();
+}
+
+//盤面の初期化
+function initializeBoard() {
   boardData = Array.from({ length: boardSize }, () =>
     Array(boardSize).fill(EMPTY),
   );
 
-  boardData[boardSize / 2 - 1][boardSize / 2 - 1] = WHITE;
-  boardData[boardSize / 2 - 1][boardSize / 2] = BLACK;
-  boardData[boardSize / 2][boardSize / 2 - 1] = BLACK;
-  boardData[boardSize / 2][boardSize / 2] = WHITE;
+  const center = boardSize / 2;
 
-  gameOver = false;
-  currentPlayer = BLACK;
-  isSelectingTarget = false;
-  isSelectingHandTarget = false;
-  selectedTargets = [];
-  playerTurnCounts = {
-    [BLACK]: 0,
-    [WHITE]: 0,
-  };
-
-  createBoardCells();
-  initializeHand();
-  startTurn();
-  renderBoard();
-  showTurnOverlay();
+  boardData[center - 1][center - 1] = WHITE;
+  boardData[center - 1][center] = BLACK;
+  boardData[center][center - 1] = BLACK;
+  boardData[center][center] = WHITE;
 }
 
 //盤面クリック時の処理
@@ -134,8 +143,6 @@ function cellClick(row, col) {
 
   if (!hasUsedCard) {
     gameMessageText.textContent = "駒を置きました！\nまだカードを使用できます";
-  } else {
-    gameMessageText.textContent = "駒を置きました！\nターンを終了してください";
   }
 
   //駒を置いたことを記録
@@ -152,6 +159,17 @@ function cellClick(row, col) {
   } else {
     renderBoard();
   }
+}
+
+//ターン状態のリセット、ターン開始処理
+function startTurn() {
+  hasPlacedPiece = false;
+  hasUsedCard = false;
+
+  playerTurnCounts[currentPlayer]++;
+  addGameLog("turn", "ターン開始");
+
+  drawCard();
 }
 
 // ターンエンド処理
@@ -207,12 +225,7 @@ function finishTurn() {
 }
 
 function switchPlayer() {
-  // if (currentPlayer === BLACK) {
-  //   currentPlayer = WHITE;
-  // } else {
-  //   currentPlayer = BLACK;
-  // }
-  currentPlayer = currentPlayer = BLACK ? WHITE : BLACK;
+  currentPlayer = currentPlayer === BLACK ? WHITE : BLACK;
 }
 
 //ゲームの勝敗判定
@@ -247,7 +260,6 @@ function resizeBoard(newSize) {
 
   const oldSize = boardSize;
 
-  //新しい二次元配列作成
   const newBoard = Array.from({ length: newSize }, () =>
     Array(newSize).fill(EMPTY),
   );
@@ -265,7 +277,6 @@ function resizeBoard(newSize) {
     }
   }
 
-  //データ更新
   boardData = newBoard;
   boardSize = newSize;
 
@@ -413,7 +424,6 @@ function countPieces() {
 
 //==== 画面の描画・更新 ====
 
-//画面を描画
 function createBoardCells() {
   board.innerHTML = "";
 
@@ -437,11 +447,11 @@ function createBoardCells() {
 }
 
 function renderBoard() {
-  const cells = document.querySelectorAll(".cell");
+  const cells = board.querySelectorAll(".cell");
 
   cells.forEach((cell) => {
-    const row = parseInt(cell.dataset.row);
-    const col = parseInt(cell.dataset.col);
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
     const value = boardData[row][col];
     cell.innerHTML = "";
 
@@ -449,36 +459,34 @@ function renderBoard() {
 
     const piece = document.createElement("div");
     piece.classList.add("piece");
-    if (value === BLACK) piece.classList.add("black");
-    if (value === WHITE) piece.classList.add("white");
+
+    if (value === BLACK) {
+      piece.classList.add("black");
+    } else if (value === WHITE) {
+      piece.classList.add("white");
+    }
 
     cell.appendChild(piece);
   });
-  showValidMoves();
+
+  showValidMoves(cells);
   updatePlayerInfo();
   updateTargetHighlights();
 }
 
 //おけるマスを表示する
-function showValidMoves() {
-  for (let row = 0; row < boardSize; row++) {
-    for (let col = 0; col < boardSize; col++) {
-      const cell = document.querySelector(
-        `.cell[data-row="${row}"][data-col="${col}"]`,
-      );
-      cell.classList.remove("valid-move");
-      if (!hasPlacedPiece && canFlip(row, col)) {
-        cell.classList.add("valid-move");
-      }
-    }
-  }
+function showValidMoves(cells) {
+  cells.forEach((cell) => {
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+
+    const isValid = !gameOver && !hasPlacedPiece && canFlip(row, col);
+    cell.classList.toggle("valid-move", isValid);
+  });
 }
 
 // ターン開始アニメーションを表示
 function showTurnOverlay() {
-  playerTurnCounts[currentPlayer]++;
-  addGameLog("turn", "ターン開始");
-
   const isBlack = currentPlayer === BLACK;
   //padStart:二ケタで表示
   const turnNumber = String(playerTurnCounts[currentPlayer]).padStart(2, "0");

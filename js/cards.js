@@ -17,15 +17,6 @@ function initializeHand(count = INITIAL_HAND_SIZE) {
   drawCard(count, BLACK);
 }
 
-//ターン開始時ドロー、カード描画までしてくれてる
-function startTurn() {
-  hasPlacedPiece = false;
-  hasUsedCard = false;
-  selectedCard = null;
-
-  drawCard();
-}
-
 //カードをハンドに追加（今は固定のカードのみ）
 function drawCard(count = 1, player = currentPlayer) {
   //あらかじめ持ってくる
