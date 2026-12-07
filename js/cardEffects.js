@@ -46,14 +46,14 @@ function executeCardEffect(card, index, targets = []) {
       if (use042BoardExpansion()) {
         message += `\n盤面が${boardSize}×${boardSize}になりました！`;
       } else {
-        message += "これ以上盤面を大きくできません！";
+        message += "\nこれ以上盤面を大きくできません！";
       }
       break;
     case CARDS.CARD_043_BOARD_REDUCTION.id:
       if (use043BoardReduction()) {
         message += `\n盤面が${boardSize}×${boardSize}になりました！`;
       } else {
-        message += "これ以上盤面を小さくできません！";
+        message += "\nこれ以上盤面を小さくできません！";
       }
       break;
     default:
@@ -67,7 +67,6 @@ function executeCardEffect(card, index, targets = []) {
   updateTargetHighlights();
   updatePlayerInfo();
   gameMessageText.textContent = message;
-  console.log(message);
 
   addGameLog("card", `${card.name}を使用`, message);
 }
@@ -122,16 +121,16 @@ function use012RandomCornerDrop() {
 
   //空いてる角だけを取得
   //filter:条件に合うものを取り出して、新しい配列を作る
-  const emptyConers = corners.filter((corner) => {
+  const emptyCorners = corners.filter((corner) => {
     return boardData[corner.row][corner.col] === EMPTY;
   });
 
-  if (emptyConers.length === 0) {
+  if (emptyCorners.length === 0) {
     return false;
   }
 
-  const randomIndex = Math.floor(Math.random() * emptyConers.length);
-  const target = emptyConers[randomIndex];
+  const randomIndex = Math.floor(Math.random() * emptyCorners.length);
+  const target = emptyCorners[randomIndex];
 
   boardData[target.row][target.col] = currentPlayer;
 
@@ -165,7 +164,7 @@ function use021AllColorsSwap() {
   renderBoard();
 }
 function use022RotateBoard180() {
-  const angles = [90, 180, 270];
+  const angles = [90, 180, 180, 180, 270];
 
   const randomIndex = Math.floor(Math.random() * angles.length);
   const angle = angles[randomIndex];
@@ -193,13 +192,8 @@ function use022RotateBoard180() {
       rotateBoard[newRow][newCol] = boardData[row][col];
     }
   }
-  console.log(angle + "度回転しました！");
 
-  for (let row = 0; row < boardSize; row++) {
-    for (let col = 0; col < boardSize; col++) {
-      boardData[row][col] = rotateBoard[row][col];
-    }
-  }
+  boardData = rotateBoard;
 
   renderBoard();
   if (angle !== 180) {
@@ -239,9 +233,8 @@ function use037TradeOneDrawTwo(targetIndex, usedCardIndex) {
 }
 function use038DoctorPot() {
   const drawnCards = drawCard(2);
-  const cardNames = drawnCards.map((card) => card.name);
 
-  return `${cardNames.join("と")}を引きました！`;
+  return `${drawnCards.map((card) => card.name).join("と")}を引きました！`;
 }
 function use042BoardExpansion() {
   return resizeBoard(boardSize + 2);

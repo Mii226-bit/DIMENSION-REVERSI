@@ -629,7 +629,7 @@ const CARDS = {
     targetType: "none",
 
     messages: {
-      success: "次元拡張が発動しました！",
+      success: "次元拡張を消費しました！",
     },
   },
 
@@ -642,7 +642,7 @@ const CARDS = {
     targetType: "none",
 
     messages: {
-      success: "次元圧縮が発動しました！",
+      success: "次元圧縮を消費しました！",
     },
   },
   // CARD_044_NUISANCE_BUG: {
