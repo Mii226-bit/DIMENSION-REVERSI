@@ -4,9 +4,6 @@ const gameMenuButton = document.getElementById("gameMenuButton");
 const gameModalClose = document.getElementById("game-modal-close");
 const gameModalReturn = document.getElementById("game-modal-return");
 const gameResetButton = document.getElementById("game-reset-button");
-const resetConfirmArea = document.getElementById("game-reset-confirm");
-const resetCancelButton = document.getElementById("game-reset-cancel");
-const resetConfirmButton = document.getElementById("game-reset-confirm-button");
 const gameLogList = document.getElementById("game-log-list");
 const gameLogFilter = document.getElementById("game-log-filter");
 const gameTabs = [...gameModal.querySelectorAll("[data-game-tab]")];
@@ -77,8 +74,6 @@ function renderGameLogs() {
 
 function openGameModal() {
   if (!turnOverlay.hidden) return;
-  resetConfirmArea.hidden = true;
-  gameResetButton.hidden = false;
   gameModal.hidden = false;
   showGameTab("info");
   gameModalClose.focus();
@@ -106,16 +101,6 @@ gameTabs.forEach((button) =>
 );
 gameLogFilter.addEventListener("change", renderGameLogs);
 gameResetButton.addEventListener("click", () => {
-  gameResetButton.hidden = true;
-  resetConfirmArea.hidden = false;
-  resetCancelButton.focus();
-});
-resetCancelButton.addEventListener("click", () => {
-  resetConfirmArea.hidden = true;
-  gameResetButton.hidden = false;
-  gameResetButton.focus();
-});
-resetConfirmButton.addEventListener("click", () => {
   closeGameModal();
   resetGame();
 });

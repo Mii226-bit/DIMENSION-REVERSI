@@ -70,7 +70,10 @@
         <p id="game-message"></p>
 
         <!-- 盤面 -->
-        <div id="board"></div>
+
+        <div class="board-slot">
+          <div id="board"></div>
+        </div>
 
         <!-- 自分のプレイヤー情報 -->
         <div class="player-info" id="bottom-player-info">
@@ -291,21 +294,7 @@
           >
             ゲームをリセット
           </button>
-          <div id="game-reset-confirm" hidden>
-            <p class="game-menu-warning">
-              現在の対戦データとログを消去して、最初から始めますか？
-            </p>
-            <div class="game-menu-buttons">
-              <button type="button" id="game-reset-cancel">キャンセル</button>
-              <button
-                type="button"
-                class="game-menu-danger"
-                id="game-reset-confirm-button"
-              >
-                リセットする
-              </button>
-            </div>
-          </div>
+
           <h5>※今後ここに音量とかエフェクトONOFFの設定とか追加予定</h5>
         </section>
         <div class="game-menu-buttons">

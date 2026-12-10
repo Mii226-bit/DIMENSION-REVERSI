@@ -1,190 +1,174 @@
+/*==== 基本レイアウト ====*/
+
 body {
   margin: 0;
 
-  /* 縦方向に並べるよ */
   display: flex;
   flex-direction: column;
   align-items: center;
 
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-/* h1 {
-  margin: 1rem 0 0;
-  font-size: clamp(1.8rem, 6vw, 2.5rem);
-} */
-
-/* .game-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 90vw;
-  max-width: 500px;
-  margin: 0 0 0rem;
-} */
-
-/* ゲーム画面全体 */
 #game-container {
+  --ui-width: min(calc(100vw - 24px), 500px);
+
+  position: relative;
+  box-sizing: border-box;
+
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 4px;
+
+  width: calc(var(--ui-width) + 18px);
+  max-width: 100%;
+
+  height: min(calc(100dvh - 4px), calc(var(--ui-width) + 400px));
+  min-height: min-content;
+
+  padding: 3px 8px;
+  margin: 2px auto;
+}
+
+.board-area {
+  flex: 1;
+  min-height: min-content;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(140px, 1fr) auto auto;
 
   width: 100%;
+}
 
-  /* パディングとか込みで */
+/* 各UIの横幅を統一 */
+#game-message,
+.player-info,
+#opponent-hand,
+.hand-scroll,
+.game-buttons {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   box-sizing: border-box;
-  padding: 0.25rem 0.5rem 0.5rem;
 }
 
-/* ヘッダー */
-/* #game-header {
-  text-align: center;
-} */
-
-/* #game-header h1 {
-  margin: 0;
-  font-size: clamp(1.2rem, 4vw, 1.7rem);
-}
-
-#turn-info {
-  margin: 0.15rem 0;
-  font-size: 0.85rem;
-} */
+/*==== ゲームメッセージ ====*/
 
 #game-message {
-  white-space: pre-line;
-
-  min-height: 3em;
-  margin: 0 0 0.5rem;
-}
-
-@media (min-width: 768px) {
-  #game-message {
-    min-height: 2em;
-  }
-}
-
-.result-message {
-  margin-top: 2rem;
-  font-size: 1.4rem;
-  font-weight: bold;
-}
-
-/* 盤面周辺 */
-.board-area {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 100%;
+  justify-content: center;
+
+  min-height: 80px;
+  padding: 6px 10px;
+  margin: 3px 0;
+
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/*==== 盤面 ====*/
+
+.board-slot {
+  container-type: size;
+
+  display: grid;
+  place-items: center;
+
+  min-height: 0;
 }
 
 #board {
   display: grid;
 
-  width: min(90vw, 55vh, 500px);
-  aspect-ratio: 1/1;
+  /* 利用できる幅と高さの小さい方を採用 */
+  width: min(100%, 100cqh);
+  aspect-ratio: 1;
 
-  gap: 1.2px;
-  background-color: black;
+  box-sizing: border-box;
+  overflow: hidden;
+  gap: 1px;
 }
 
-/* マス */
 .cell {
-  background-color: #14823b;
+  position: relative;
 
-  /* 駒を中央に配置するためのスタイル */
   display: flex;
   justify-content: center;
   align-items: center;
 
-  /* このマスを基準にアシストを付与 */
-  position: relative;
+  min-width: 0;
+  min-height: 0;
 }
 
-/* 駒 */
 .piece {
   width: 84%;
   height: 84%;
   border-radius: 50%;
 }
-.black {
-  background-color: black;
-}
 
-.white {
-  background-color: white;
-}
+/*==== 配置可能マスのアシスト ====*/
 
-.valid-move {
+.cell.valid-move {
   box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.15);
 }
 
-/* 置ける場所アシスト */
-.valid-move::after {
+.cell.valid-move::after {
   content: "";
-  width: 20%;
-  height: 20%;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.45);
 
-  /* cellを基準にしてますよ */
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
 
-  /* クリック判定除去 */
+  width: 20%;
+  height: 20%;
+  border-radius: 50%;
+
   pointer-events: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .valid-move {
-    cursor: pointer;
-  }
-}
+/*==== ゲーム操作ボタン ====*/
 
 .game-buttons {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.8rem;
+  flex-shrink: 0;
+  gap: 6px;
 
-  width: 90vw;
-  max-width: 500px;
-  margin-top: 0.5rem;
+  margin: 0;
 }
 
 .game-buttons button {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
 
-  padding: 0.7em 1.4em;
+  padding: 5px 7px;
 
-  font-size: 0.9rem;
-
-  border: none;
-  border-radius: 0.5em;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 6px;
 
   cursor: pointer;
 }
 
-#resetButton {
-  background-color: #e5e7eb;
-  color: #374151;
-}
-
 #endTurnButton {
-  background-color: #6842a6;
-  color: white;
+  flex: 1.3;
 }
 
-/* マウス操作できる環境 */
-@media (hover: hover) and (pointer: fine) {
-  #resetButton:hover {
-    background-color: #d1d5db;
-  }
+/*==== マウス操作 ====*/
 
-  #endTurnButton:hover {
-    background-color: #55348c;
+@media (hover: hover) and (pointer: fine) {
+  .valid-move {
+    cursor: pointer;
   }
 }
